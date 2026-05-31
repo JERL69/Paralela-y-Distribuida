@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html class="dark" lang="es">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Portal de Procesamiento Paralelo y Distribuido de Video</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Geist:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "primary": "#84A98C",
+                        "primary-hover": "#6D8F76",
+                        "on-primary": "#0F172A",
+                        "background": "#0F172A",
+                        "surface": "#1E293B",
+                        "surface-variant": "#334155",
+                        "on-surface": "#F8FAFC",
+                        "on-surface-variant": "#CBD5E1",
+                        "outline": "#334155",
+                        "outline-variant": "#334155",
+                        "surface-container": "#1E293B",
+                        "surface-container-low": "#151e2d",
+                        "surface-container-high": "#2d3a4f",
+                        "surface-container-highest": "#334155",
+                        "surface-container-lowest": "#0b101c",
+                        "primary-container": "#84A98C",
+                        "on-primary-container": "#0F172A",
+                        "secondary-container": "#334155",
+                        "on-secondary-container": "#F8FAFC",
+                        "error-container": "#E57373",
+                        "on-error-container": "#0F172A"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "2xl": "8px",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "xs": "8px",
+                        "margin": "24px",
+                        "lg": "32px",
+                        "md": "24px",
+                        "sm": "16px",
+                        "xl": "48px",
+                        "gutter": "20px",
+                        "base": "4px"
+                    },
+                    "fontFamily": {
+                        "headline-md": ["Geist"],
+                        "label-md": ["Geist"],
+                        "body-md": ["Inter"],
+                        "headline-lg": ["Geist"],
+                        "body-lg": ["Inter"],
+                        "body-sm": ["Inter"],
+                        "label-sm": ["Geist"],
+                        "headline-xl": ["Geist"]
+                    },
+                    "fontSize": {
+                        "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "500"}],
+                        "label-md": ["14px", {"lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500"}],
+                        "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                        "headline-lg": ["32px", {"lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "600"}],
+                        "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "400"}],
+                        "body-sm": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                        "label-sm": ["12px", {"lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "500"}],
+                        "headline-xl": ["40px", {"lineHeight": "48px", "letterSpacing": "-0.02em", "fontWeight": "600"}]
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { background-color: #0F172A; color: #F8FAFC; font-family: 'Inter', sans-serif; }
+        .font-geist { font-family: 'Geist', sans-serif; }
+        .glass-card { background: #1E293B; border: 1px solid #334155; transition: all 0.3s ease; }
+        .glass-card:hover { border-color: #84A98C; }
+        .shimmer {
+            background: linear-gradient(90deg, transparent, rgba(132, 169, 140, 0.1), transparent);
+            background-size: 200% 100%;
+            animation: shimmer 2s infinite;
+        }
+        @keyframes shimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #334155; border-radius: 10px; }
+        .active-row { background: rgba(132, 169, 140, 0.15); border-left: 4px solid #84A98C; }
+        
+        /* Terminal specific line colors */
+        .text-info { color: #38bdf8; }
+        .text-warn { color: #fbbf24; }
+        .text-success { color: #34d399; }
+        .text-error { color: #f87171; }
+        .text-normal { color: #cbd5e1; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+<!-- TopAppBar Component -->
+<header class="bg-surface-container-low border-b border-outline-variant fixed top-0 w-full z-50 flex items-center justify-between px-margin py-4">
+    <div class="flex items-center gap-4">
+        <span class="material-symbols-outlined text-primary text-4xl" style="font-variation-settings: 'FILL' 1;">video_settings</span>
+        <div>
+            <h1 class="font-headline-lg text-headline-lg font-bold text-primary tracking-tight">Portal de Procesamiento Paralelo y Distribuido de Video</h1>
+            <p class="font-body-sm text-body-sm text-on-surface-variant">Comparación de procesamiento secuencial, paralelo y distribuido utilizando OpenCV, Multiprocessing y Sockets TCP/IP</p>
+        </div>
+    </div>
+    <div class="flex items-center gap-sm">
+        <div class="hidden md:flex items-center gap-6 mr-6">
+            <a class="text-primary font-bold border-b-2 border-primary pb-1 font-label-md text-label-md" href="#">Dashboard</a>
+            <a class="text-on-surface-variant font-medium hover:text-primary transition-colors duration-150 font-label-md text-label-md" href="#cargar">Cargar</a>
+            <a class="text-on-surface-variant font-medium hover:text-primary transition-colors duration-150 font-label-md text-label-md" href="#comparacion">Métricas</a>
+        </div>
+        <button class="p-2 hover:bg-surface-variant rounded-full transition-all duration-150 relative">
+            <span class="material-symbols-outlined text-on-surface-variant">notifications</span>
+            <span class="absolute top-1 right-1 w-2 h-2 bg-primary rounded-full"></span>
+        </button>
+        <button class="p-2 hover:bg-surface-variant rounded-full transition-all duration-150">
+            <span class="material-symbols-outlined text-on-surface-variant">help</span>
+        </button>
+        <div class="flex items-center gap-2 border-l border-outline pl-4 ml-2">
+            <div class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></div>
+            <span class="text-xs text-on-surface-variant font-mono">Flask: Connected</span>
+        </div>
+    </div>
+</header>
+
+<div class="flex flex-1 pt-24 overflow-hidden">
+    <!-- SideNavBar Component -->
+    <aside class="hidden md:flex flex-col h-[calc(100vh-6rem)] w-64 fixed left-0 bg-surface-container border-r border-outline-variant p-4 space-y-4">
+        <div class="flex items-center gap-3 px-2 mb-6">
+            <div class="w-10 h-10 rounded-lg bg-primary-container flex items-center justify-center">
+                <span class="material-symbols-outlined text-on-primary-container" style="font-variation-settings: 'FILL' 1;">memory</span>
+            </div>
+            <div>
+                <h2 class="font-headline-sm text-headline-sm font-bold text-primary">OpenCV Engine</h2>
+                <p class="text-[10px] text-on-surface-variant uppercase tracking-widest">Multiprocessing &amp; Sockets</p>
+            </div>
+        </div>
+        <nav class="flex-1 space-y-1">
+            <a class="flex items-center gap-3 px-4 py-3 bg-secondary-container text-on-secondary-container rounded-lg font-bold group" href="#cargar">
+                <span class="material-symbols-outlined group-hover:scale-110 transition-transform">cloud_upload</span>
+                <span class="font-label-md text-label-md">Cargar Video</span>
+            </a>
+            <a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-surface-container-highest rounded-lg transition-all duration-150 group" href="#configuracion">
+                <span class="material-symbols-outlined group-hover:scale-110 transition-transform">settings_input_component</span>
+                <span class="font-label-md text-label-md">Configuración</span>
+            </a>
+            <a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-surface-container-highest rounded-lg transition-all duration-150 group" href="#comparacion">
+                <span class="material-symbols-outlined group-hover:scale-110 transition-transform">analytics</span>
+                <span class="font-label-md text-label-md">Métricas</span>
+            </a>
+        </nav>
+        <button id="sidebar-render-btn" class="w-full py-3 bg-primary-container text-on-primary-container font-bold rounded-xl hover:bg-primary-hover active:scale-95 transition-all flex items-center justify-center gap-2 opacity-50 cursor-not-allowed" disabled>
+            <span class="material-symbols-outlined">play_circle</span>
+            Iniciar Render
+        </button>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 ml-0 md:ml-64 px-margin overflow-y-auto custom-scrollbar">
+        <div class="max-w-7xl mx-auto py-8">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter">
+                <!-- Left Column: Interaction & Setup -->
+                <div class="lg:col-span-7 space-y-gutter">
+                    
+                    <!-- Hidden input field -->
+                    <input type="file" id="fileInput" accept="video/mp4, video/avi, video/quicktime, video/x-matroska" style="display: none;">
+
+                    <!-- Drag & Drop Upload Zone -->
+                    <div id="dropzone" class="glass-card rounded-2xl p-lg flex flex-col items-center justify-center border-dashed border-2 border-outline relative overflow-hidden group cursor-pointer">
+                        <div class="absolute inset-0 shimmer opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none"></div>
+                        
+                        <span class="material-symbols-outlined text-primary text-6xl mb-4">cloud_upload</span>
+                        <h3 class="font-headline-md text-headline-md text-on-surface mb-2">Subir Archivo de Video</h3>
+                        
+                        <!-- Upload Tags/Status Info -->
+                        <div class="flex gap-4 text-on-surface-variant font-body-sm text-body-sm mb-6" id="upload-status-info">
+                            <span class="flex items-center gap-1"><span class="material-symbols-outlined text-sm">description</span> <span id="info-tag-name">Ningún archivo</span></span>
+                            <span class="flex items-center gap-1"><span class="material-symbols-outlined text-sm">straighten</span> <span id="info-tag-size">- MB</span></span>
+                        </div>
+                        
+                        <button id="select-video-btn" class="px-xl py-3 border border-primary text-primary hover:bg-primary hover:text-on-primary rounded-xl font-bold transition-all duration-300">
+                            Seleccionar Video
+                        </button>
+                        
+                        <!-- Overlay for uploading state -->
+                        <div id="preview-uploading" class="absolute inset-0 bg-surface flex flex-col items-center justify-center p-6 z-10" style="display: none;">
+                            <span class="material-symbols-outlined text-primary text-4xl mb-2 animate-bounce">cloud_sync</span>
+                            <p class="font-label-md text-label-md text-on-surface mb-2 truncate max-w-xs" id="uploading-filename">video.mp4</p>
+                            <div class="w-2/3 bg-surface-container-highest rounded-full h-4 overflow-hidden relative">
+                                <div id="upload-progress-fill" class="bg-primary h-full flex items-center justify-center text-[10px] text-on-primary font-bold transition-all duration-300" style="width: 0%">0%</div>
+                            </div>
+                            <p class="text-xs text-on-surface-variant mt-2 animate-pulse">Subiendo archivo al servidor Flask...</p>
+                        </div>
+                    </div>
+
+                    <!-- Configuration Panel -->
+                    <div id="configuracion" class="glass-card rounded-2xl p-lg">
+                        <form id="process-form" class="grid grid-cols-1 md:grid-cols-2 gap-md">
+                            <!-- Hidden field to store uploaded filename -->
+                            <input type="hidden" id="uploaded-filename-field" value="">
+
+                            <div class="flex flex-col gap-2">
+                                <label class="font-label-md text-label-md text-on-surface-variant px-1">Método de Procesamiento</label>
+                                <div class="relative">
+                                    <select id="compute-mode-select" class="w-full bg-surface-container-high border border-outline-variant text-on-surface rounded-xl px-4 py-3 appearance-none focus:ring-2 focus:ring-primary focus:outline-none cursor-pointer">
+                                        <option value="secuencial">Secuencial</option>
+                                        <option value="paralelo" selected>Paralelo (Multiprocessing)</option>
+                                        <option value="distribuido">Distribuido (TCP Sockets)</option>
+                                    </select>
+                                    <span class="material-symbols-outlined absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-on-surface-variant">expand_more</span>
+                                </div>
+                            </div>
+
+                            <div class="flex flex-col gap-2">
+                                <label class="font-label-md text-label-md text-on-surface-variant px-1">Filtro de Imagen</label>
+                                <div class="relative">
+                                    <select id="filter_select" class="w-full bg-surface-container-high border border-outline-variant text-on-surface rounded-xl px-4 py-3 appearance-none focus:ring-2 focus:ring-primary focus:outline-none cursor-pointer">
+                                        <option value="grayscale">Escala de Grises</option>
+                                        <option value="blur">Blur (Gaussiano)</option>
+                                        <option value="edge" selected>Detección de Bordes (Canny)</option>
+                                        <option value="resize">Reducción de Resolución (50%)</option>
+                                    </select>
+                                    <span class="material-symbols-outlined absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-on-surface-variant">expand_more</span>
+                                </div>
+                            </div>
+
+                            <div class="md:col-span-2 pt-2">
+                                <button type="submit" id="process-btn" disabled class="w-full py-4 bg-primary-container text-on-primary-container font-bold text-lg rounded-xl hover:bg-primary-hover hover:shadow-[0_0_20px_rgba(132,169,140,0.4)] active:scale-[0.98] transition-all flex items-center justify-center gap-3 disabled:opacity-50 disabled:cursor-not-allowed">
+                                    <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">play_arrow</span>
+                                    Procesar Video
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Progress Bar Section -->
+                    <div class="glass-card rounded-2xl p-6 relative">
+                        <!-- Idle state -->
+                        <div id="monitor-idle" class="flex flex-col items-center justify-center py-6 text-center text-on-surface-variant">
+                            <span class="material-symbols-outlined text-primary/40 text-5xl mb-2">info</span>
+                            <p class="font-body-sm text-body-sm">Sube un video y selecciona el método de cómputo para comenzar las pruebas de benchmarking en tiempo real.</p>
+                        </div>
+
+                        <!-- Running state (hidden by default) -->
+                        <div id="monitor-running" style="display: none;">
+                            <div class="flex justify-between mb-3 items-end">
+                                <div class="flex items-center gap-2">
+                                    <span class="relative flex h-3 w-3">
+                                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
+                                        <span class="relative inline-flex rounded-full h-3 w-3 bg-primary"></span>
+                                    </span>
+                                    <span class="font-label-md text-label-md text-primary font-bold">Procesando video... (<span id="monitor-badge-mode">PARALELO</span>)</span>
+                                </div>
+                                <span class="font-headline-sm text-headline-sm text-on-surface" id="process-progress-text">0%</span>
+                            </div>
+                            <div class="w-full bg-surface-container-highest rounded-full h-3 overflow-hidden">
+                                <div id="process-progress-fill" class="bg-primary h-full rounded-full transition-all duration-300 ease-out shimmer" style="width: 0%"></div>
+                            </div>
+                            <div class="flex justify-between items-center mt-3">
+                                <p id="process-status-subtitle" class="font-body-sm text-body-sm text-on-surface-variant italic">Inicializando subproceso...</p>
+                                <span id="monitor-realtime-timer" class="font-label-md text-label-md text-primary font-bold font-mono">0.0s</span>
+                            </div>
+
+                            <!-- Real-time Console Log (Terminal) -->
+                            <div class="mt-4 p-3 bg-surface-container-lowest border border-outline rounded-xl font-mono text-[11px] h-32 overflow-y-auto custom-scrollbar flex flex-col gap-1 text-on-surface-variant" id="console-logs">
+                                <!-- Console lines -->
+                            </div>
+                        </div>
+
+                        <!-- Error state (hidden by default) -->
+                        <div id="monitor-error" style="display: none;" class="flex flex-col gap-3 text-on-surface-variant">
+                            <div class="flex items-center gap-3 text-red-400">
+                                <span class="material-symbols-outlined text-3xl">error</span>
+                                <h4 class="font-headline-sm text-headline-sm font-bold">Falló el Procesamiento</h4>
+                            </div>
+                            <p class="text-sm" id="error-desc-msg">Ocurrió un error en la ejecución...</p>
+                            <div class="p-4 bg-surface-container-low border border-outline rounded-xl text-xs">
+                                <strong>Solución recomendada:</strong> Si estás usando el modo <strong>Distribuido</strong>, asegúrate de que el script <code>worker.py</code> esté ejecutándose en tu consola local:
+                                <pre class="bg-surface-container-lowest p-2 rounded mt-2 border border-outline font-mono text-primary">python worker.py</pre>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Video Comparison -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <!-- Original Video Box -->
+                        <div class="space-y-2">
+                            <p class="font-label-md text-label-md text-on-surface-variant">Video Original</p>
+                            <div class="aspect-video bg-black rounded-xl overflow-hidden border border-outline-variant relative group flex items-center justify-center">
+                                <video id="preview-video" class="w-full h-full object-contain hidden" controls muted></video>
+                                <div id="preview-placeholder" class="absolute inset-0 flex flex-col items-center justify-center bg-surface-container-high/40 text-on-surface-variant p-4">
+                                    <span class="material-symbols-outlined text-4xl mb-1">movie</span>
+                                    <p class="text-xs text-center">Carga un video para ver la previsualización original</p>
+                                </div>
+                                <div class="absolute bottom-2 right-2 px-2 py-1 bg-black/60 backdrop-blur rounded text-[10px] font-bold text-white uppercase tracking-tighter">Original</div>
+                            </div>
+                            <div id="original-info-row" class="hidden flex justify-between items-center text-xs text-on-surface-variant px-1">
+                                <span class="truncate">Archivo: <strong id="info-name">-</strong></span>
+                                <span class="whitespace-nowrap">Peso: <strong id="info-size">-</strong></span>
+                            </div>
+                        </div>
+
+                        <!-- Processed Video Box -->
+                        <div class="space-y-2">
+                            <p class="font-label-md text-label-md text-on-surface-variant">Video Procesado</p>
+                            <div class="aspect-video bg-black rounded-xl overflow-hidden border border-outline-variant relative group flex items-center justify-center">
+                                <video id="result-video" class="w-full h-full object-contain hidden" controls loop autoplay muted></video>
+                                <div id="result-placeholder" class="absolute inset-0 flex flex-col items-center justify-center bg-surface-container-high/40 text-on-surface-variant p-4">
+                                    <span class="material-symbols-outlined text-4xl mb-1">movie_filter</span>
+                                    <p class="text-xs text-center">Inicia el procesamiento para ver el resultado filtrado</p>
+                                </div>
+                                <div id="result-spinner" class="absolute inset-0 flex flex-col items-center justify-center bg-black/85 text-primary hidden">
+                                    <div class="w-12 h-12 border-4 border-primary border-t-transparent rounded-full animate-spin mb-2"></div>
+                                    <span class="text-xs font-bold uppercase tracking-wider">Procesando...</span>
+                                </div>
+                                <div class="absolute bottom-2 right-2 px-2 py-1 bg-primary text-on-primary rounded text-[10px] font-bold uppercase tracking-tighter shadow-lg shadow-primary/40">Procesado</div>
+                            </div>
+                            <div id="download-container" class="hidden pt-1">
+                                <a href="#" id="download-btn" class="w-full py-2 bg-primary text-on-primary font-bold text-sm rounded-lg hover:bg-primary-hover active:scale-[0.98] transition-all flex items-center justify-center gap-2">
+                                    <span class="material-symbols-outlined text-sm">download</span>
+                                    Descargar Video Procesado
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Right Column: Metrics & Analytics -->
+                <div class="lg:col-span-5 space-y-gutter">
+                    
+                    <!-- Metrics Cards -->
+                    <div class="grid grid-cols-1 gap-4">
+                        <div class="glass-card rounded-2xl p-6 flex items-center gap-6">
+                            <div class="p-4 bg-primary/10 rounded-2xl text-primary">
+                                <span class="material-symbols-outlined text-4xl">timer</span>
+                            </div>
+                            <div>
+                                <p class="font-label-md text-label-md text-on-surface-variant">Tiempo de ejecución</p>
+                                <h4 class="font-headline-lg text-headline-lg text-on-surface font-bold font-mono" id="res-time">-</h4>
+                            </div>
+                        </div>
+                        <div class="glass-card rounded-2xl p-6 flex items-center gap-6">
+                            <div class="p-4 bg-primary/10 rounded-2xl text-primary">
+                                <span class="material-symbols-outlined text-4xl">movie_filter</span>
+                            </div>
+                            <div>
+                                <p class="font-label-md text-label-md text-on-surface-variant">Frames procesados (Est.)</p>
+                                <h4 class="font-headline-lg text-headline-lg text-on-surface font-bold font-mono" id="res-frames">-</h4>
+                            </div>
+                        </div>
+                        <div class="glass-card rounded-2xl p-6 flex items-center gap-6">
+                            <div class="p-4 bg-primary/10 rounded-2xl text-primary">
+                                <span class="material-symbols-outlined text-4xl">hub</span>
+                            </div>
+                            <div>
+                                <p class="font-label-md text-label-md text-on-surface-variant">Método utilizado</p>
+                                <h4 class="font-headline-md text-headline-md text-on-surface font-bold" id="res-method">-</h4>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Performance Comparison Table -->
+                    <div id="comparacion" class="glass-card rounded-2xl overflow-hidden">
+                        <div class="p-6 border-b border-outline-variant bg-surface-container-high flex justify-between items-center">
+                            <h3 class="font-headline-sm text-headline-sm text-on-surface font-bold">Comparativa de Rendimiento</h3>
+                            <span class="material-symbols-outlined text-primary">leaderboard</span>
+                        </div>
+                        <div class="p-0">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="text-on-surface-variant font-label-md text-label-md uppercase tracking-wider">
+                                        <th class="px-6 py-4 font-bold border-b border-outline-variant">Método</th>
+                                        <th class="px-6 py-4 font-bold border-b border-outline-variant">Tiempo (s)</th>
+                                        <th class="px-6 py-4 font-bold border-b border-outline-variant text-right">Eficiencia</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="font-body-md text-body-md">
+                                    <tr id="row-sec" class="hover:bg-surface-variant/30 transition-colors">
+                                        <td class="px-6 py-4 text-on-surface font-medium">Secuencial</td>
+                                        <td class="px-6 py-4 text-on-surface-variant font-mono" id="metric-sec-time">16.71s</td>
+                                        <td class="px-6 py-4 text-right"><span class="px-2 py-1 bg-error-container text-on-error-container rounded text-[10px] font-bold">BAJA</span></td>
+                                    </tr>
+                                    <tr id="row-par" class="hover:bg-surface-variant/30 transition-colors">
+                                        <td class="px-6 py-4 text-on-surface font-bold flex items-center gap-2">
+                                            Paralelo
+                                            <span id="metric-par-star"><span class="material-symbols-outlined text-primary text-sm" style="font-variation-settings: 'FILL' 1;">star</span></span>
+                                        </td>
+                                        <td class="px-6 py-4 text-primary font-bold font-mono" id="metric-par-time">7.35s</td>
+                                        <td class="px-6 py-4 text-right" id="metric-par-badge"><span class="px-2 py-1 bg-primary-container text-on-primary-container rounded text-[10px] font-bold">OPTIMO</span></td>
+                                    </tr>
+                                    <tr id="row-dist" class="hover:bg-surface-variant/30 transition-colors">
+                                        <td class="px-6 py-4 text-on-surface font-medium">Distribuido</td>
+                                        <td class="px-6 py-4 text-on-surface-variant font-mono" id="metric-dist-time">83.29s</td>
+                                        <td class="px-6 py-4 text-right"><span class="px-2 py-1 bg-secondary-container text-on-secondary-container rounded text-[10px] font-bold">ALTA</span></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="p-4 bg-surface-container-low text-on-surface-variant font-body-sm text-body-sm italic border-t border-outline-variant">
+                            * Nota: El tiempo distribuido incluye latencia de red en Sockets TCP/IP.
+                        </div>
+                    </div>
+
+                    <!-- Chart Panel (Dynamic Bars) -->
+                    <div class="glass-card rounded-2xl p-6">
+                        <h4 class="font-label-md text-label-md text-on-surface-variant mb-4 uppercase tracking-wider">Métrica de Tiempo Comparada (Proporcional)</h4>
+                        <div class="space-y-4">
+                            <!-- Secuencial Bar -->
+                            <div class="space-y-1">
+                                <div class="flex justify-between text-xs font-semibold">
+                                    <span class="text-on-surface-variant">Secuencial</span>
+                                    <span id="chart-sec-val" class="font-mono">16.71s</span>
+                                </div>
+                                <div class="w-full bg-surface-container-highest h-3.5 rounded-full overflow-hidden">
+                                    <div id="chart-bar-sec" class="bg-sky-500 h-full rounded-full transition-all duration-1000 ease-out" style="width: 20%"></div>
+                                </div>
+                            </div>
+                            
+                            <!-- Paralelo Bar -->
+                            <div class="space-y-1">
+                                <div class="flex justify-between text-xs font-semibold">
+                                    <span class="text-on-surface-variant">Paralelo</span>
+                                    <span id="chart-par-val" class="font-mono">7.35s</span>
+                                </div>
+                                <div class="w-full bg-surface-container-highest h-3.5 rounded-full overflow-hidden">
+                                    <div id="chart-bar-par" class="bg-primary h-full rounded-full transition-all duration-1000 ease-out" style="width: 8.8%"></div>
+                                </div>
+                            </div>
+                            
+                            <!-- Distribuido Bar -->
+                            <div class="space-y-1">
+                                <div class="flex justify-between text-xs font-semibold">
+                                    <span class="text-on-surface-variant">Distribuido</span>
+                                    <span id="chart-dist-val" class="font-mono">83.29s</span>
+                                </div>
+                                <div class="w-full bg-surface-container-highest h-3.5 rounded-full overflow-hidden">
+                                    <div id="chart-bar-dist" class="bg-pink-500 h-full rounded-full transition-all duration-1000 ease-out" style="width: 100%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Technical Visualization Placeholder -->
+                    <div class="glass-card rounded-2xl p-6 h-48 flex flex-col justify-center items-center relative overflow-hidden">
+                        <div class="absolute inset-0 opacity-10 bg-[radial-gradient(#84A98C_1px,transparent_1px)] [background-size:20px_20px]"></div>
+                        <span class="material-symbols-outlined text-primary/30 text-5xl mb-2">monitoring</span>
+                        <p class="text-on-surface-variant font-label-md text-label-md">Carga de CPU en tiempo real</p>
+                        <div class="flex items-end gap-1.5 h-12 mt-4" id="cpu-bars">
+                            <div class="w-3 h-3 bg-primary/20 rounded-t-sm transition-all duration-200" data-base="h-3"></div>
+                            <div class="w-3 h-5 bg-primary/30 rounded-t-sm transition-all duration-200" data-base="h-5"></div>
+                            <div class="w-3 h-4 bg-primary/40 rounded-t-sm transition-all duration-200" data-base="h-4"></div>
+                            <div class="w-3 h-6 bg-primary/30 rounded-t-sm transition-all duration-200" data-base="h-6"></div>
+                            <div class="w-3 h-3 bg-primary/50 rounded-t-sm transition-all duration-200" data-base="h-3"></div>
+                            <div class="w-3 h-5 bg-primary/40 rounded-t-sm transition-all duration-200" data-base="h-5"></div>
+                            <div class="w-3 h-4 bg-primary/30 rounded-t-sm transition-all duration-200" data-base="h-4"></div>
+                            <div class="w-3 h-7 bg-primary rounded-t-sm transition-all duration-200" data-base="h-7"></div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- Footer Component -->
+<footer class="bg-surface-container-lowest border-t border-outline-variant mt-auto">
+    <div class="flex flex-col md:flex-row justify-between items-center px-margin py-lg w-full max-w-7xl mx-auto">
+        <div class="flex flex-col gap-1 mb-4 md:mb-0 text-center md:text-left">
+            <p class="font-label-md text-label-md text-on-surface font-bold">Proyecto académico de Computación Paralela y Distribuido</p>
+            <p class="font-body-sm text-body-sm text-on-surface-variant">© 2026 Proyecto Académico de Video Distribuido. Desarrollado con OpenCV, Sockets TCP/IP y Python.</p>
+        </div>
+        <div class="flex flex-wrap justify-center gap-4">
+            <span class="px-3 py-1 bg-surface-container text-primary font-label-sm text-label-sm rounded-full border border-outline-variant">Flask</span>
+            <span class="px-3 py-1 bg-surface-container text-primary font-label-sm text-label-sm rounded-full border border-outline-variant">OpenCV</span>
+            <span class="px-3 py-1 bg-surface-container text-primary font-label-sm text-label-sm rounded-full border border-outline-variant">Multiprocessing</span>
+            <span class="px-3 py-1 bg-surface-container text-primary font-label-sm text-label-sm rounded-full border border-outline-variant">Sockets TCP/IP</span>
+        </div>
+    </div>
+</footer>
+
+<script src="{{ url_for('static', filename='script.js') }}?v={{ range(1, 10000) | random }}"></script>
+</body>
+</html>

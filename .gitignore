@@ -1,0 +1,32 @@
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+.venv/
+env/
+venv/
+ENV/
+
+# Videos y archivos subidos/procesados (evita subir archivos pesados a GitHub)
+uploads/*
+!uploads/.gitkeep
+
+salida/*
+!salida/.gitkeep
+
+videos/*
+!videos/.gitkeep
+
+procesados/*
+!procesados/.gitkeep
+
+# IDEs
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.swp
