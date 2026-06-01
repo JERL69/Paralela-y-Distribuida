@@ -63,7 +63,7 @@ def main():
     out_height = height // 2 if filter_type == "resize" else height
     
     # Configurar VideoWriter con códec estándar H.264 o MP4V
-    fourcc = cv2.VideoWriter_fourcc(*'mp4v')
+    fourcc = cv2.VideoWriter_fourcc(*'avc1')
     out = cv2.VideoWriter(output_path, fourcc, fps, (out_width, out_height))
     
     if not out.isOpened():

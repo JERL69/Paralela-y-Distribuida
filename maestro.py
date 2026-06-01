@@ -78,7 +78,7 @@ def main():
     out_width = width // 2 if filter_type == "resize" else width
     out_height = height // 2 if filter_type == "resize" else height
     
-    fourcc = cv2.VideoWriter_fourcc(*'mp4v')
+    fourcc = cv2.VideoWriter_fourcc(*'avc1')
     out = cv2.VideoWriter(output_path, fourcc, fps, (out_width, out_height))
     
     if not out.isOpened():

@@ -376,6 +376,7 @@ document.addEventListener("DOMContentLoaded", () => {
           // Setup processed video player
           resultSpinner.classList.add("hidden");
   
+          resultVideo.src = `/download/${data.output_file}`;
           resultVideo.classList.remove("hidden");
           
           // Setup download link
